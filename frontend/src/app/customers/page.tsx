@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { Eye, Trash2 } from "lucide-react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuthGuard } from "@/hooks/use-auth-guard";
-import { createCustomer, listCustomers, type Customer, type CustomerInput } from "@/lib/api/crm";
+import { createCustomer, listCustomers, updateCustomer, deleteCustomer, type Customer, type CustomerInput } from "@/lib/api/crm";
 
 const emptyCustomer: CustomerInput = { firstName: "", lastName: "", email: "", phone: "", city: "", age: undefined, gender: "UNSPECIFIED" };
 
@@ -19,6 +19,7 @@ export default function CustomersPage() {
   const router = useRouter();
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState("");
+  const [editingCustomerId, setEditingCustomerId] = useState<string | null>(null);
   const [form, setForm] = useState<CustomerInput>(emptyCustomer);
 
   const customers = useQuery({ 
@@ -27,20 +28,49 @@ export default function CustomersPage() {
   });
 
   const save = useMutation({
-    mutationFn: () => createCustomer(form),
+    mutationFn: () => editingCustomerId ? updateCustomer(editingCustomerId, form) : createCustomer(form),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customers"] });
       setForm(emptyCustomer);
+      setEditingCustomerId(null);
+    }
+  });
+
+  const remove = useMutation({
+    mutationFn: (id: string) => deleteCustomer(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
     }
   });
 
   const rows = customers.data?.content ?? [];
 
+  const handleEdit = (e: React.MouseEvent, customer: Customer) => {
+    e.stopPropagation();
+    setEditingCustomerId(customer.id);
+    setForm({
+      firstName: customer.firstName,
+      lastName: customer.lastName,
+      email: customer.email,
+      phone: customer.phone,
+      city: customer.city,
+      age: customer.age,
+      gender: customer.gender,
+    });
+  };
+
+  const handleDelete = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    if (window.confirm("Are you sure you want to delete this customer?")) {
+      remove.mutate(id);
+    }
+  };
+
   return (
     <AppShell title="Customers" eyebrow="Customer Management">
       <section className="grid gap-6 lg:grid-cols-[300px_1fr]">
         <div className="rounded-lg border bg-card p-4 h-fit">
-          <h2 className="font-semibold mb-4">New Customer</h2>
+          <h2 className="font-semibold mb-4">{editingCustomerId ? "Edit Customer" : "New Customer"}</h2>
           <div className="space-y-4">
             <Field label="First name" value={form.firstName} onChange={(v) => setForm({ ...form, firstName: v })} />
             <Field label="Last name" value={form.lastName} onChange={(v) => setForm({ ...form, lastName: v })} />
@@ -85,7 +115,14 @@ export default function CustomersPage() {
     <option value="UNSPECIFIED">Unspecified</option>
   </select>
 </div>
-            <Button className="w-full" onClick={() => save.mutate()} disabled={save.isPending}>Save</Button>
+            <div className="flex gap-2">
+              <Button className="flex-1" onClick={() => save.mutate()} disabled={save.isPending}>
+                {editingCustomerId ? "Update Customer" : "Save"}
+              </Button>
+              {editingCustomerId && (
+                <Button variant="outline" onClick={() => { setEditingCustomerId(null); setForm(emptyCustomer); }}>Cancel</Button>
+              )}
+            </div>
           </div>
         </div>
         <div className="rounded-lg border bg-card">
@@ -102,7 +139,7 @@ export default function CustomersPage() {
                   <th className="p-3 font-medium">City</th>
                   <th className="p-3 font-medium">Age</th>
                   <th className="p-3 font-medium">Gender</th>
-                  {/* <th className="p-3 font-medium text-right">Actions</th> */}
+                  <th className="p-3 font-medium text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -114,11 +151,19 @@ export default function CustomersPage() {
                     <td className="p-3">{customer.city}</td>
                     <td className="p-3">{customer.age ?? "-"}</td>
                     <td className="p-3">{customer.gender}</td>
-                    {/* <td className="p-3 text-right">
-                      <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); router.push(`/customers/${customer.id}`); }}>
-                        <Eye className="mr-2 h-4 w-4" />Profile
-                      </Button>
-                    </td> */}
+                    <td className="p-3 text-right">
+                      <div className="flex justify-end gap-2">
+                        {/* <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); router.push(`/customers/${customer.id}`); }}>
+                          <Eye className="mr-2 h-4 w-4" />Profile
+                        </Button> */}
+                        <Button variant="outline" size="sm" onClick={(e) => handleEdit(e, customer)}>
+                          <Pencil className="mr-2 h-4 w-4" />Edit
+                        </Button>
+                        <Button variant="destructive" size="sm" onClick={(e) => handleDelete(e, customer.id)} disabled={remove.isPending}>
+                          <Trash2 className="mr-2 h-4 w-4" />Delete
+                        </Button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
