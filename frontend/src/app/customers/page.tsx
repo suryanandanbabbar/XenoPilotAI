@@ -46,7 +46,45 @@ export default function CustomersPage() {
             <Field label="Last name" value={form.lastName} onChange={(v) => setForm({ ...form, lastName: v })} />
             <Field label="Email" type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} />
             <Field label="City" value={form.city ?? ""} onChange={(v) => setForm({ ...form, city: v })} />
-            <Field label="Age" type="number" value={form.age?.toString() ?? ""} onChange={(v) => setForm({ ...form, age: parseInt(v) || undefined })} />
+            <Field
+  label="Phone"
+  value={form.phone ?? ""}
+  onChange={(v) => setForm({ ...form, phone: v })}
+/>
+
+<Field
+  label="Age"
+  type="number"
+  value={form.age?.toString() ?? ""}
+  onChange={(v) =>
+    setForm({
+      ...form,
+      age: parseInt(v) || undefined,
+    })
+  }
+/>
+
+<div className="space-y-2">
+  <Label>Gender</Label>
+
+  <select
+    value={form.gender}
+    onChange={(e) =>
+      setForm({
+        ...form,
+        gender: e.target.value as
+          | "MALE"
+          | "FEMALE"
+          | "UNSPECIFIED",
+      })
+    }
+    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+  >
+    <option value="MALE">Male</option>
+    <option value="FEMALE">Female</option>
+    <option value="UNSPECIFIED">Unspecified</option>
+  </select>
+</div>
             <Button className="w-full" onClick={() => save.mutate()} disabled={save.isPending}>Save</Button>
           </div>
         </div>
@@ -60,10 +98,11 @@ export default function CustomersPage() {
                 <tr>
                   <th className="p-3 font-medium">Name</th>
                   <th className="p-3 font-medium">Email</th>
+                  <th className="p-3 font-medium">Phone</th>
                   <th className="p-3 font-medium">City</th>
                   <th className="p-3 font-medium">Age</th>
                   <th className="p-3 font-medium">Gender</th>
-                  <th className="p-3 font-medium text-right">Actions</th>
+                  {/* <th className="p-3 font-medium text-right">Actions</th> */}
                 </tr>
               </thead>
               <tbody>
@@ -71,14 +110,15 @@ export default function CustomersPage() {
                   <tr key={customer.id} className="border-b last:border-0 hover:bg-muted/50 cursor-pointer" onClick={() => router.push(`/customers/${customer.id}`)}>
                     <td className="p-3">{customer.firstName} {customer.lastName}</td>
                     <td className="p-3">{customer.email}</td>
+                    <td className="p-3">{customer.phone ?? "-"}</td>
                     <td className="p-3">{customer.city}</td>
                     <td className="p-3">{customer.age ?? "-"}</td>
                     <td className="p-3">{customer.gender}</td>
-                    <td className="p-3 text-right">
+                    {/* <td className="p-3 text-right">
                       <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); router.push(`/customers/${customer.id}`); }}>
                         <Eye className="mr-2 h-4 w-4" />Profile
                       </Button>
-                    </td>
+                    </td> */}
                   </tr>
                 ))}
               </tbody>
