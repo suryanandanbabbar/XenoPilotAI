@@ -1,0 +1,109 @@
+package ai.xenopilot.campaign;
+
+import ai.xenopilot.common.ResourceNotFoundException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+
+@Service
+public class AnalyticsService {
+    private final CampaignRepository campaignRepository;
+    private final CommunicationRepository communicationRepository;
+
+    public AnalyticsService(
+            CampaignRepository campaignRepository,
+            CommunicationRepository communicationRepository) {
+        this.campaignRepository = campaignRepository;
+        this.communicationRepository = communicationRepository;
+    }
+
+    public CampaignAnalyticsResponse getCampaignAnalytics(UUID campaignId) {
+        Campaign campaign = campaignRepository.findById(campaignId)
+                .orElseThrow(() -> new ResourceNotFoundException("Campaign not found"));
+        
+        List<Communication> communications = communicationRepository.findByCampaignIdOrderByCreatedAtDesc(campaignId);
+        
+        long sent = communications.stream().filter(c -> c.getStatus() == CommunicationStatus.SENT).count();
+        long delivered = communications.stream().filter(c -> c.getStatus() == CommunicationStatus.DELIVERED).count();
+        long read = communications.stream().filter(c -> c.getStatus() == CommunicationStatus.READ).count();
+        long clicked = communications.stream().filter(c -> c.getStatus() == CommunicationStatus.CLICKED).count();
+        long converted = communications.stream().filter(c -> c.getStatus() == CommunicationStatus.CONVERTED).count();
+        long failed = communications.stream().filter(c -> c.getStatus() == CommunicationStatus.FAILED).count();
+        
+        long total = communications.size();
+        double deliveryRate = total > 0 ? (delivered * 100.0) / total : 0;
+        double readRate = delivered > 0 ? (read * 100.0) / delivered : 0;
+        double clickRate = read > 0 ? (clicked * 100.0) / read : 0;
+        double conversionRate = clicked > 0 ? (converted * 100.0) / clicked : 0;
+        
+        return new CampaignAnalyticsResponse(
+                campaign.getId(),
+                campaign.getName(),
+                sent,
+                delivered,
+                read,
+                clicked,
+                converted,
+                failed,
+                total,
+                deliveryRate,
+                readRate,
+                clickRate,
+                conversionRate);
+    }
+
+    public ChannelAnalyticsResponse getChannelAnalytics(UUID campaignId) {
+        Campaign campaign = campaignRepository.findById(campaignId)
+                .orElseThrow(() -> new ResourceNotFoundException("Campaign not found"));
+        
+        List<Communication> communications = communicationRepository.findByCampaignIdOrderByCreatedAtDesc(campaignId);
+        
+        Map<CommunicationChannel, ChannelData> channelData = new HashMap<>();
+        
+        for (Communication comm : communications) {
+            CommunicationChannel channel = comm.getChannel();
+            ChannelData data = channelData.getOrDefault(channel, new ChannelData(0, 0, 0, 0, 0));
+            
+            data.total++;
+            if (comm.getStatus() == CommunicationStatus.SENT) data.sent++;
+            else if (comm.getStatus() == CommunicationStatus.DELIVERED) data.delivered++;
+            else if (comm.getStatus() == CommunicationStatus.READ) data.read++;
+            else if (comm.getStatus() == CommunicationStatus.CLICKED) data.clicked++;
+            
+            channelData.put(channel, data);
+        }
+        
+        List<ChannelAnalyticsResponse.ChannelMetricsData> metrics = channelData.entrySet().stream()
+                .map(entry -> {
+                    CommunicationChannel channel = entry.getKey();
+                    ChannelData data = entry.getValue();
+                    double deliveryRate = data.total > 0 ? (data.delivered * 100.0) / data.total : 0;
+                    double readRate = data.delivered > 0 ? (data.read * 100.0) / data.delivered : 0;
+                    double clickRate = data.read > 0 ? (data.clicked * 100.0) / data.read : 0;
+                    return new ChannelAnalyticsResponse.ChannelMetricsData(
+                            channel, data.sent, data.delivered, data.read, data.clicked, data.total,
+                            deliveryRate, readRate, clickRate);
+                })
+                .toList();
+        
+        return new ChannelAnalyticsResponse(campaign.getId(), campaign.getName(), metrics);
+    }
+
+    private static class ChannelData {
+        long sent;
+        long delivered;
+        long read;
+        long clicked;
+        long total;
+
+        ChannelData(long sent, long delivered, long read, long clicked, long total) {
+            this.sent = sent;
+            this.delivered = delivered;
+            this.read = read;
+            this.clicked = clicked;
+            this.total = total;
+        }
+    }
+}
