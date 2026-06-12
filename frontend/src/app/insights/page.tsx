@@ -58,7 +58,7 @@ export default function InsightsPage() {
 
   return (
     <AppShell title="Insights" eyebrow="AI Campaign Insights">
-      <div className="max-w-6xl">
+      <div className="w-full">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">Campaign Insights</h1>
           <Link href="/campaigns">
@@ -66,12 +66,12 @@ export default function InsightsPage() {
           </Link>
         </div>
 
-        <div className="bg-white rounded-lg border p-6 mb-8">
+        <div className="rounded-xl border bg-card text-card-foreground p-6 mb-8 shadow-sm">
           <label className="block text-sm font-semibold mb-2">Select Campaign</label>
           <select
             value={selectedCampaignId}
             onChange={(e) => setSelectedCampaignId(e.target.value)}
-            className="w-full px-4 py-2 border rounded-md"
+            className="w-full rounded-md border border-input bg-background px-4 py-2"
           >
             <option value="">Choose a campaign...</option>
             {campaigns.map(camp => (
@@ -80,35 +80,39 @@ export default function InsightsPage() {
           </select>
         </div>
 
-        {error && <div className="bg-red-50 text-red-700 p-4 rounded mb-4">{error}</div>}
+        {error && (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/10 text-destructive p-4 mb-4">
+            {error}
+          </div>
+        )}
 
         {isLoading && <div className="text-center py-8">Generating insights...</div>}
 
         {insights && !isLoading && (
           <div className="space-y-6">
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200 p-6">
-              <h2 className="text-2xl font-bold text-blue-900 mb-4">Performance Summary</h2>
-              <p className="text-blue-800 text-lg leading-relaxed">{insights.performanceSummary}</p>
+            <div className="rounded-xl border bg-card text-card-foreground p-6 shadow-sm">
+              <h2 className="text-2xl font-bold mb-4">Performance Summary</h2>
+              <p className="text-lg leading-relaxed text-muted-foreground">{insights.performanceSummary}</p>
             </div>
 
-            <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-200 p-6">
-              <h2 className="text-2xl font-bold text-green-900 mb-4">✓ What Worked Well</h2>
-              <p className="text-green-800 text-lg leading-relaxed">{insights.reasonsForSuccess}</p>
+            <div className="rounded-xl border border-green-500/20 bg-green-500/10 p-6">
+              <h2 className="text-2xl font-bold mb-4">✓ What Worked Well</h2>
+              <p className="text-lg leading-relaxed">{insights.reasonsForSuccess}</p>
             </div>
 
-            <div className="bg-gradient-to-r from-orange-50 to-red-50 rounded-lg border border-orange-200 p-6">
-              <h2 className="text-2xl font-bold text-orange-900 mb-4">⚠ Areas for Improvement</h2>
-              <p className="text-orange-800 text-lg leading-relaxed">{insights.reasonsForFailure}</p>
+            <div className="rounded-xl border border-orange-500/20 bg-orange-500/10 p-6">
+              <h2 className="text-2xl font-bold mb-4">⚠ Areas for Improvement</h2>
+              <p className="text-lg leading-relaxed">{insights.reasonsForFailure}</p>
             </div>
 
-            <div className="bg-white rounded-lg border p-6">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">💡 Recommended Actions</h2>
-              <p className="text-gray-700 text-lg leading-relaxed">{insights.recommendedImprovements}</p>
+            <div className="rounded-xl border bg-card text-card-foreground p-6 shadow-sm">
+              <h2 className="text-2xl font-bold mb-4">💡 Recommended Actions</h2>
+              <p className="text-lg leading-relaxed text-muted-foreground">{insights.recommendedImprovements}</p>
             </div>
 
-            <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg border border-purple-200 p-6">
-              <h2 className="text-2xl font-bold text-purple-900 mb-4">🎯 Next Best Action</h2>
-              <p className="text-purple-800 text-lg leading-relaxed font-semibold">{insights.nextBestAction}</p>
+            <div className="rounded-xl border border-purple-500/20 bg-purple-500/10 p-6">
+              <h2 className="text-2xl font-bold mb-4">🎯 Next Best Action</h2>
+              <p className="text-lg leading-relaxed font-semibold">{insights.nextBestAction}</p>
               <Link href="/campaigns" className="mt-4 inline-block">
                 <Button>Go to Campaigns</Button>
               </Link>
@@ -117,7 +121,7 @@ export default function InsightsPage() {
         )}
 
         {!selectedCampaignId && !insights && (
-          <div className="text-center py-12 text-gray-500">
+          <div className="text-center py-12 text-muted-foreground">
             <p className="mb-4">Select a campaign to view AI-generated insights</p>
             <p className="text-sm">Insights analyze campaign performance and provide recommendations for improvement</p>
           </div>

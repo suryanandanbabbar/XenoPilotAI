@@ -85,16 +85,16 @@ export function AnalyticsClient() {
     const maxValue = Math.max(...stages.map(s => s.value));
 
     return (
-      <div className="bg-white rounded-lg border p-6 mb-8">
+      <div className="bg-card text-card-foreground rounded-lg border p-6 mb-8">
         <h2 className="text-2xl font-bold mb-6">Conversion Funnel</h2>
         <div className="space-y-4">
           {stages.map((stage, idx) => (
             <div key={idx}>
               <div className="flex justify-between mb-2">
                 <span className="font-semibold text-sm">{stage.label}</span>
-                <span className="text-sm text-gray-600">{stage.value}</span>
+                <span className="text-sm text-muted-foreground">{stage.value}</span>
               </div>
-              <div className="bg-gray-100 rounded-full overflow-hidden h-8">
+              <div className="bg-muted rounded-full overflow-hidden h-8">
                 <div
                   className="bg-blue-500 h-full transition-all"
                   style={{ width: `${(stage.value / maxValue) * 100}%` }}
@@ -112,7 +112,7 @@ export function AnalyticsClient() {
     title="Analytics"
     eyebrow="Campaign Performance"
   >
-      <div className="max-w-6xl">
+      <div className="w-full">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">Analytics Dashboard</h1>
           <Link href="/campaigns">
@@ -120,12 +120,12 @@ export function AnalyticsClient() {
           </Link>
         </div>
 
-        <div className="bg-white rounded-lg border p-6 mb-8">
+        <div className="bg-card text-card-foreground rounded-lg border p-6 mb-8">
           <Label className="block mb-2">Select Campaign</Label>
           <select
             value={selectedCampaignId}
             onChange={(e) => setSelectedCampaignId(e.target.value)}
-            className="w-full px-4 py-2 border rounded-md"
+            className="w-full px-4 py-2 border rounded-md bg-background text-foreground"
           >
             <option value="">Choose a campaign...</option>
             {campaigns.map(camp => (
@@ -134,7 +134,7 @@ export function AnalyticsClient() {
           </select>
         </div>
 
-        {error && <div className="bg-red-50 text-red-700 p-4 rounded mb-4">{error}</div>}
+        {error && <div className="border border-destructive/30 bg-destructive/10 text-destructive p-4 rounded mb-4">{error}</div>}
 
         {isLoading && <div className="text-center py-8">Loading analytics...</div>}
 
@@ -143,7 +143,7 @@ export function AnalyticsClient() {
             {renderFunnel()}
 
             <div className="grid grid-cols-2 gap-6 mb-8">
-              <div className="bg-white rounded-lg border p-6">
+              <div className="bg-card text-card-foreground rounded-lg border p-6">
                 <h3 className="text-lg font-semibold mb-4">Performance Metrics</h3>
                 <div className="space-y-3">
                   <div className="flex justify-between">
@@ -165,7 +165,7 @@ export function AnalyticsClient() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-lg border p-6">
+              <div className="bg-card text-card-foreground rounded-lg border p-6">
                 <h3 className="text-lg font-semibold mb-4">Summary</h3>
                 <div className="space-y-2 text-sm">
                   <div>Total Sent: <strong>{analytics.sent}</strong></div>
@@ -179,7 +179,7 @@ export function AnalyticsClient() {
             </div>
 
             {channelAnalytics && (
-              <div className="bg-white rounded-lg border p-6 mb-8">
+              <div className="bg-card text-card-foreground rounded-lg border p-6 mb-8">
                 <h2 className="text-2xl font-bold mb-6">Channel Performance</h2>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
@@ -213,32 +213,32 @@ export function AnalyticsClient() {
             )}
 
             {insights && (
-              <div className="bg-white rounded-lg border p-6">
+              <div className="bg-card text-card-foreground rounded-lg border p-6">
                 <h2 className="text-2xl font-bold mb-6">AI Insights</h2>
                 <div className="space-y-6">
                   <div>
                     <h3 className="font-semibold text-lg mb-2">Performance Summary</h3>
-                    <p className="text-gray-700">{insights.performanceSummary}</p>
+                    <p className="text-muted-foreground">{insights.performanceSummary}</p>
                   </div>
 
                   <div>
-                    <h3 className="font-semibold text-lg mb-2 text-green-700">What Worked</h3>
-                    <p className="text-gray-700">{insights.reasonsForSuccess}</p>
+                    <h3 className="font-semibold text-lg mb-2 text-green-600 dark:text-green-400">What Worked</h3>
+                    <p className="text-muted-foreground">{insights.reasonsForSuccess}</p>
                   </div>
 
                   <div>
-                    <h3 className="font-semibold text-lg mb-2 text-red-700">What Didn't Work</h3>
-                    <p className="text-gray-700">{insights.reasonsForFailure}</p>
+                    <h3 className="font-semibold text-lg mb-2 text-red-600 dark:text-red-400">What Didn't Work</h3>
+                    <p className="text-muted-foreground">{insights.reasonsForFailure}</p>
                   </div>
 
                   <div>
                     <h3 className="font-semibold text-lg mb-2">Recommendations</h3>
-                    <p className="text-gray-700">{insights.recommendedImprovements}</p>
+                    <p className="text-muted-foreground">{insights.recommendedImprovements}</p>
                   </div>
 
-                  <div className="bg-blue-50 p-4 rounded">
+                  <div className="bg-primary/10 border border-primary/20 p-4 rounded">
                     <h3 className="font-semibold mb-2">Next Best Action</h3>
-                    <p className="text-blue-900">{insights.nextBestAction}</p>
+                    <p className="text-primary">{insights.nextBestAction}</p>
                   </div>
                 </div>
               </div>
