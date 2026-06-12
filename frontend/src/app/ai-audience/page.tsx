@@ -47,7 +47,7 @@ export default function AiAudiencePage() {
 
   return (
     <AppShell title="AI Audience" eyebrow="Audience Builder">
-      <div className="max-w-6xl">
+      <div className="w-full">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">AI Audience Builder</h1>
           <Link href="/campaigns">
@@ -55,7 +55,7 @@ export default function AiAudiencePage() {
           </Link>
         </div>
 
-        <div className="bg-white rounded-lg border p-6 mb-8">
+        <div className="rounded-xl border bg-card text-card-foreground p-6 mb-8 shadow-sm">
           <div className="space-y-4">
             <div>
               <Label htmlFor="prompt">Describe Your Audience</Label>
@@ -69,14 +69,14 @@ export default function AiAudiencePage() {
               />
             </div>
 
-            <div className="bg-blue-50 p-4 rounded">
+            <div className="rounded-lg border bg-primary/10 p-4">
               <p className="text-sm font-semibold mb-2">Example prompts:</p>
               <div className="space-y-1">
                 {examplePrompts.map((example, idx) => (
                   <button
                     key={idx}
                     onClick={() => setPrompt(example)}
-                    className="block text-sm text-blue-600 hover:underline text-left"
+                    className="block text-sm text-primary hover:underline text-left"
                   >
                     • {example}
                   </button>
@@ -90,20 +90,24 @@ export default function AiAudiencePage() {
           </div>
         </div>
 
-        {error && <div className="bg-red-50 text-red-700 p-4 rounded mb-4">{error}</div>}
+        {error && (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/10 text-destructive p-4 mb-4">
+            {error}
+          </div>
+        )}
 
         {result && (
           <div className="space-y-6">
-            <div className="bg-green-50 border border-green-200 rounded-lg p-6">
+            <div className="rounded-xl border border-green-500/20 bg-green-500/10 p-6">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h2 className="text-2xl font-bold text-green-900">{result.audienceSize} Customers</h2>
-                  <p className="text-green-800 mt-2">{result.explanation}</p>
+                  <h2 className="text-2xl font-bold">{result.audienceSize} Customers</h2>
+                  <p className="mt-2 text-muted-foreground">{result.explanation}</p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-lg border p-6">
+            <div className="rounded-xl border bg-card text-card-foreground p-6 shadow-sm">
               <h3 className="text-xl font-bold mb-4">Save as Segment</h3>
               <div className="space-y-4">
                 <div className="flex items-center space-x-2">
@@ -128,8 +132,8 @@ export default function AiAudiencePage() {
                 )}
 
                 {result.segmentId ? (
-                  <div className="bg-blue-50 p-4 rounded">
-                    <p className="text-sm text-blue-800">
+                  <div className="rounded-lg border border-primary/20 bg-primary/10 p-4">
+                    <p className="text-sm">
                       ✓ Saved as segment: <strong>{result.segmentName}</strong>
                     </p>
                   </div>
@@ -157,16 +161,16 @@ export default function AiAudiencePage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-lg border p-6">
+            <div className="rounded-xl border bg-card text-card-foreground p-6 shadow-sm">
               <h3 className="text-xl font-bold mb-4">Preview ({result.customers.slice(0, 5).length} of {result.audienceSize})</h3>
               <div className="space-y-3">
                 {result.customers.slice(0, 5).map((customer) => (
-                  <div key={customer.id} className="flex items-center justify-between p-3 bg-gray-50 rounded">
+                  <div key={customer.id} className="flex items-center justify-between p-3 rounded-lg border bg-muted/40">
                     <div>
                       <p className="font-semibold text-sm">{customer.firstName} {customer.lastName}</p>
-                      <p className="text-xs text-gray-500">{customer.email}</p>
+                      <p className="text-xs text-muted-foreground">{customer.email}</p>
                     </div>
-                    {customer.city && <span className="text-xs bg-gray-200 px-2 py-1 rounded">{customer.city}</span>}
+                    {customer.city && <span className="text-xs bg-secondary px-2 py-1 rounded">{customer.city}</span>}
                   </div>
                 ))}
               </div>
