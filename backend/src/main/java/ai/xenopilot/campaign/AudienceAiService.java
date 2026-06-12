@@ -18,12 +18,16 @@ public class AudienceAiService {
     }
 
     public GeneratedAudience generateAudience(String prompt) {
+        System.out.println("AUDIENCE AI SERVICE CALLED");
+        System.out.println("OPENAI CONFIGURED = " + openAiClient.isConfigured());
         if (openAiClient.isConfigured()) {
             try {
+                System.out.println("CALLING GROQ");
                 String json = openAiClient.generateJson(systemPrompt(), prompt);
                 JsonNode node = objectMapper.readTree(json);
                 return new GeneratedAudience(node.path("explanation").asText("Generated from audience request"), node.path("filters").toString());
             } catch (Exception ignored) {
+                System.out.println("FALLING BACK TO LOCAL AUDIENCE");
                 return localAudience(prompt);
             }
         }

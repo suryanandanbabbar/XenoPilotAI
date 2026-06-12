@@ -31,6 +31,8 @@ public class AudienceBuilderController {
     public ResponseEntity<AudienceBuilderResponse> generateAudience(@Valid @RequestBody AudienceBuilderRequest request) {
         AudienceAiService.GeneratedAudience generated = audienceAiService.generateAudience(request.prompt());
         
+        System.out.println("AUDIENCE REQUEST RECEIVED: " + request.prompt());
+
         var customers = audienceFilterService.matchFilters(generated.filters());
         long audienceSize = customers.size();
         

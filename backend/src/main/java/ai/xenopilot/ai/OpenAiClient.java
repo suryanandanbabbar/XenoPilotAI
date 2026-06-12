@@ -17,7 +17,7 @@ public class OpenAiClient {
     public OpenAiClient(AppProperties appProperties, ObjectMapper objectMapper, RestClient.Builder restClientBuilder) {
         this.appProperties = appProperties;
         this.objectMapper = objectMapper;
-        this.restClient = restClientBuilder.baseUrl("https://api.openai.com/v1").build();
+        this.restClient = restClientBuilder.baseUrl("https://api.groq.com/openai/v1").build();
     }
 
     public boolean isConfigured() {
@@ -28,32 +28,39 @@ public class OpenAiClient {
         if (!isConfigured()) {
             throw new IllegalStateException("OpenAI API key is not configured");
         }
+        System.out.println("=== GROQ DEBUG ===");
+        System.out.println("Model: " + appProperties.openai().model());
+        System.out.println("Configured: " + isConfigured());
+
         Map<String, Object> payload = Map.of(
                 "model", appProperties.openai().model(),
-                "input", List.of(
-                        Map.of("role", "system", "content", systemPrompt),
+                "messages", List.of(
+                        Map.of(
+                                "role",
+                                "system",
+                                "content",
+                                systemPrompt + "\nReturn ONLY valid JSON. Do not include markdown fences or explanations."
+                        ),
                         Map.of("role", "user", "content", userPrompt)
-                ),
-                "text", Map.of("format", Map.of("type", "json_object"))
+                )
         );
         JsonNode response = restClient.post()
-                .uri("/responses")
+                .uri("/chat/completions")
                 .header("Authorization", "Bearer " + appProperties.openai().apiKey())
                 .body(payload)
                 .retrieve()
                 .body(JsonNode.class);
-        JsonNode output = response.path("output");
-        for (JsonNode item : output) {
-            for (JsonNode content : item.path("content")) {
-                if (content.has("text")) {
-                    return content.path("text").asText();
-                }
-            }
+        System.out.println("Groq response: " + response);
+        JsonNode content = response
+                .path("choices")
+                .path(0)
+                .path("message")
+                .path("content");
+
+        if (!content.isMissingNode()) {
+            return content.asText();
         }
-        JsonNode text = response.path("output_text");
-        if (!text.isMissingNode()) {
-            return text.asText();
-        }
-        return objectMapper.createObjectNode().toString();
+
+        return "{}";
     }
 }

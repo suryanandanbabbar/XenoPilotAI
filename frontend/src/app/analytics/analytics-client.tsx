@@ -1,5 +1,5 @@
 "use client";
-
+import { AppShell } from "@/components/app-shell";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -108,7 +108,10 @@ export function AnalyticsClient() {
   };
 
   return (
-    <div className="p-8">
+  <AppShell
+    title="Analytics"
+    eyebrow="Campaign Performance"
+  >
       <div className="max-w-6xl">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">Analytics Dashboard</h1>
@@ -243,7 +246,7 @@ export function AnalyticsClient() {
           </>
         )}
       </div>
-    </div>
+    </AppShell>
   );
 }
 

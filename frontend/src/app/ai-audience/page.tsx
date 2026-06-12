@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import Link from "next/link";
+import { AppShell } from "@/components/app-shell";
 
 export default function AiAudiencePage() {
   const [prompt, setPrompt] = useState("");
@@ -45,8 +46,8 @@ export default function AiAudiencePage() {
   ];
 
   return (
-    <div className="p-8">
-      <div className="max-w-4xl">
+    <AppShell title="AI Audience" eyebrow="Audience Builder">
+      <div className="max-w-6xl">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">AI Audience Builder</h1>
           <Link href="/campaigns">
@@ -173,6 +174,6 @@ export default function AiAudiencePage() {
           </div>
         )}
       </div>
-    </div>
+    </AppShell>
   );
 }

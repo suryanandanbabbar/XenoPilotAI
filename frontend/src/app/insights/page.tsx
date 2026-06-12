@@ -9,6 +9,7 @@ import {
 } from "@/lib/api/crm";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { AppShell } from "@/components/app-shell";
 
 export default function InsightsPage() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -56,8 +57,8 @@ export default function InsightsPage() {
   }, [selectedCampaignId]);
 
   return (
-    <div className="p-8">
-      <div className="max-w-4xl">
+    <AppShell title="Insights" eyebrow="AI Campaign Insights">
+      <div className="max-w-6xl">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">Campaign Insights</h1>
           <Link href="/campaigns">
@@ -122,6 +123,6 @@ export default function InsightsPage() {
           </div>
         )}
       </div>
-    </div>
+    </AppShell>
   );
 }
