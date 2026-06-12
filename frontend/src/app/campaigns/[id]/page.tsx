@@ -1,5 +1,5 @@
 "use client";
-
+import { AppShell } from "@/components/app-shell";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -102,9 +102,19 @@ export default function CampaignDetailPage() {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  if (isLoading) return <div className="p-8">Loading...</div>;
+  if (isLoading) {
+  return (
+    <AppShell title="Campaign" eyebrow="Campaign Management">
+      <div className="p-8">Loading...</div>
+    </AppShell>
+  );
+}
 
   return (
+  <AppShell
+    title={isNew ? "New Campaign" : campaign?.name ?? "Campaign"}
+    eyebrow="Campaign Management"
+  >
     <div className="p-8">
       <div className="max-w-4xl">
         <div className="flex justify-between items-center mb-8">
@@ -125,7 +135,7 @@ export default function CampaignDetailPage() {
               <Input
                 value={formData.name}
                 onChange={(e) => handleInputChange("name", e.target.value)}
-                disabled={campaign?.status !== "DRAFT"}
+                disabled={!isNew && campaign?.status !== "DRAFT"}
                 placeholder="e.g., Summer Sale Campaign"
               />
             </div>
@@ -135,7 +145,7 @@ export default function CampaignDetailPage() {
               <Textarea
                 value={formData.objective}
                 onChange={(e) => handleInputChange("objective", e.target.value)}
-                disabled={campaign?.status !== "DRAFT"}
+                disabled={!isNew && campaign?.status !== "DRAFT"}
                 placeholder="What is the goal of this campaign?"
                 rows={3}
               />
@@ -147,7 +157,7 @@ export default function CampaignDetailPage() {
                 <select
                   value={formData.segmentId}
                   onChange={(e) => handleInputChange("segmentId", e.target.value)}
-                  disabled={campaign?.status !== "DRAFT"}
+                  disabled={!isNew && campaign?.status !== "DRAFT"}
                   className="w-full px-3 py-2 border rounded-md"
                 >
                   <option value="">Select a segment</option>
@@ -162,7 +172,7 @@ export default function CampaignDetailPage() {
                 <select
                   value={formData.channel}
                   onChange={(e) => handleInputChange("channel", e.target.value as CommunicationChannel)}
-                  disabled={campaign?.status !== "DRAFT"}
+                  disabled={!isNew && campaign?.status !== "DRAFT"}
                   className="w-full px-3 py-2 border rounded-md"
                 >
                   <option value="EMAIL">Email</option>
@@ -178,7 +188,7 @@ export default function CampaignDetailPage() {
               <Textarea
                 value={formData.message}
                 onChange={(e) => handleInputChange("message", e.target.value)}
-                disabled={campaign?.status !== "DRAFT"}
+                disabled={!isNew && campaign?.status !== "DRAFT"}
                 placeholder="Campaign message content"
                 rows={4}
               />
@@ -189,17 +199,25 @@ export default function CampaignDetailPage() {
               <Textarea
                 value={formData.reasoning}
                 onChange={(e) => handleInputChange("reasoning", e.target.value)}
-                disabled={campaign?.status !== "DRAFT"}
+                disabled={!isNew && campaign?.status !== "DRAFT"}
                 placeholder="Why this approach?"
                 rows={3}
               />
             </div>
 
-            {campaign?.status === "DRAFT" && (
-              <Button onClick={handleSave} disabled={isSaving} className="w-full">
-                {isSaving ? "Saving..." : "Save Campaign"}
-              </Button>
-            )}
+            {(isNew || campaign?.status === "DRAFT") && (
+  <Button
+    onClick={handleSave}
+    disabled={isSaving}
+    className="w-full"
+  >
+    {isSaving
+      ? "Saving..."
+      : isNew
+      ? "Create Campaign"
+      : "Save Campaign"}
+  </Button>
+)}
           </div>
         </div>
 
@@ -248,5 +266,6 @@ export default function CampaignDetailPage() {
         )}
       </div>
     </div>
+    </AppShell>
   );
 }

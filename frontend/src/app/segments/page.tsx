@@ -64,7 +64,7 @@ export default function SegmentsPage() {
             <Field label="Last purchase after" type="date" value={conditions.lastPurchaseDate.value} onChange={(value) => setConditions({ ...conditions, lastPurchaseDate: { operator: "after", value } })} required={false} />
             <Field label="City" value={conditions.city} onChange={(value) => setConditions({ ...conditions, city: value })} required={false} />
             <Field label="Category" value={conditions.category} onChange={(value) => setConditions({ ...conditions, category: value })} required={false} />
-            <div className="space-y-2"><Label>Stored filter JSON</Label><Textarea value={filterJson} readOnly className="font-mono text-xs" /></div>
+            {/* <div className="space-y-2"><Label>Stored filter JSON</Label><Textarea value={filterJson} readOnly className="font-mono text-xs" /></div> */}
             {save.error && <p className="text-sm text-destructive">{save.error.message}</p>}
             <Button type="submit" disabled={save.isPending}>{save.isPending ? "Saving" : editing ? "Update segment" : "Create segment"}</Button>
             {editing && <Button type="button" variant="outline" onClick={reset}>Cancel edit</Button>}

@@ -2,7 +2,17 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, LogOut, Package, PieChart, Users } from "lucide-react";
+import {
+  BarChart3,
+  LogOut,
+  Package,
+  PieChart,
+  Users,
+  Megaphone,
+  Brain,
+  LineChart,
+  Lightbulb,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { tokenStore } from "@/lib/auth/token-store";
@@ -12,7 +22,27 @@ const nav = [
   { href: "/dashboard", label: "Dashboard", icon: BarChart3 },
   { href: "/customers", label: "Customers", icon: Users },
   { href: "/orders", label: "Orders", icon: Package },
-  { href: "/segments", label: "Segments", icon: PieChart }
+  { href: "/segments", label: "Segments", icon: PieChart },
+  {
+  href: "/campaigns",
+  label: "Campaigns",
+  icon: Megaphone,
+},
+{
+  href: "/ai-audience",
+  label: "AI Audience",
+  icon: Brain,
+},
+{
+  href: "/analytics",
+  label: "Analytics",
+  icon: LineChart,
+},
+{
+  href: "/insights",
+  label: "Insights",
+  icon: Lightbulb,
+}
 ];
 
 export function AppShell({ title, eyebrow, children }: { title: string; eyebrow: string; children: React.ReactNode }) {

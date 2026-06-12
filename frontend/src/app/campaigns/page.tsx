@@ -1,5 +1,5 @@
 "use client";
-
+import { AppShell } from "@/components/app-shell";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -69,9 +69,16 @@ export default function CampaignsPage() {
     }
   };
 
-  if (isLoading) return <div className="p-8">Loading...</div>;
+  if (isLoading) {
+  return (
+    <AppShell title="Campaigns" eyebrow="Campaign Management">
+      <div className="p-8">Loading...</div>
+    </AppShell>
+  );
+}
 
   return (
+  <AppShell title="Campaigns" eyebrow="Campaign Management">
     <div className="p-8">
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-bold">Campaigns</h1>
@@ -79,7 +86,7 @@ export default function CampaignsPage() {
           <Link href="/campaigns/new">
             <Button>Create Campaign</Button>
           </Link>
-          <Link href="/campaign-copilot">
+          <Link href="/ai-audience">
             <Button variant="outline">AI Copilot</Button>
           </Link>
         </div>
@@ -135,7 +142,7 @@ export default function CampaignsPage() {
                       </button>
                     )}
                     {campaign.status === "LAUNCHED" && (
-                      <Link href={`/campaigns/${campaign.id}/analytics`} className="text-blue-600 hover:underline text-sm">
+                      <Link href={`/analytics?campaign=${campaign.id}`} className="text-blue-600 hover:underline text-sm">
                         Analytics
                       </Link>
                     )}
@@ -153,5 +160,6 @@ export default function CampaignsPage() {
         </div>
       )}
     </div>
+  </AppShell>
   );
 }

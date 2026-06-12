@@ -29,7 +29,7 @@ public class Campaign {
     @Column(nullable = false, length = 1000)
     private String objective;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "segment_id", nullable = false)
     private Segment segment;
 
