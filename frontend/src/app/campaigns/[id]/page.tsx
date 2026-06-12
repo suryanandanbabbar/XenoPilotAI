@@ -126,9 +126,13 @@ export default function CampaignDetailPage() {
           )}
         </div>
 
-        {error && <div className="bg-red-50 text-red-700 p-4 rounded mb-4">{error}</div>}
+        {error && (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/10 text-destructive p-4 mb-4">
+            {error}
+          </div>
+        )}
 
-        <div className="bg-white rounded-lg border p-6 mb-8">
+        <div className="rounded-xl border bg-card text-card-foreground p-6 mb-8 shadow-sm">
           <div className="space-y-4">
             <div>
               <Label>Campaign Name</Label>
@@ -158,7 +162,7 @@ export default function CampaignDetailPage() {
                   value={formData.segmentId}
                   onChange={(e) => handleInputChange("segmentId", e.target.value)}
                   disabled={!isNew && campaign?.status !== "DRAFT"}
-                  className="w-full px-3 py-2 border rounded-md"
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
                   <option value="">Select a segment</option>
                   {segments.map(seg => (
@@ -173,7 +177,7 @@ export default function CampaignDetailPage() {
                   value={formData.channel}
                   onChange={(e) => handleInputChange("channel", e.target.value as CommunicationChannel)}
                   disabled={!isNew && campaign?.status !== "DRAFT"}
-                  className="w-full px-3 py-2 border rounded-md"
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
                   <option value="EMAIL">Email</option>
                   <option value="SMS">SMS</option>
@@ -223,15 +227,15 @@ export default function CampaignDetailPage() {
 
         {campaign?.status === "LAUNCHED" && (
           <>
-            <div className="bg-white rounded-lg border p-6 mb-8">
+            <div className="rounded-xl border bg-card text-card-foreground p-6 mb-8 shadow-sm">
               <h2 className="text-2xl font-bold mb-4">Communications History</h2>
               {communications.length === 0 ? (
-                <p className="text-gray-500">No communications yet</p>
+                <p className="text-muted-foreground">No communications yet</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead>
-                      <tr className="border-b">
+                      <tr className="border-b border-border">
                         <th className="px-4 py-2 text-left text-sm font-semibold">Customer</th>
                         <th className="px-4 py-2 text-left text-sm font-semibold">Status</th>
                         <th className="px-4 py-2 text-left text-sm font-semibold">Channel</th>
@@ -240,15 +244,15 @@ export default function CampaignDetailPage() {
                     </thead>
                     <tbody>
                       {communications.slice(0, 10).map(comm => (
-                        <tr key={comm.id} className="border-b">
+                        <tr key={comm.id} className="border-b border-border">
                           <td className="px-4 py-2 text-sm">{comm.customerName}</td>
                           <td className="px-4 py-2 text-sm">
-                            <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">
+                            <span className="px-2 py-1 rounded text-xs bg-primary/15 text-primary">
                               {comm.status}
                             </span>
                           </td>
                           <td className="px-4 py-2 text-sm">{comm.channel}</td>
-                          <td className="px-4 py-2 text-sm text-gray-500">
+                          <td className="px-4 py-2 text-sm text-muted-foreground">
                             {new Date(comm.createdAt).toLocaleDateString()}
                           </td>
                         </tr>
