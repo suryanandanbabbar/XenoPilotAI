@@ -31,10 +31,10 @@ public class CustomerService {
         this.orderRepository = orderRepository;
     }
 
-    public Page<CustomerResponse> search(String search, Pageable pageable) {
-        String normalized = search == null || search.isBlank() ? null : search.trim();
-        return customerRepository.search(normalized, pageable).map(CustomerResponse::from);
-    }
+    // public Page<CustomerResponse> search(String search, Pageable pageable) {
+    //     String normalized = search == null || search.isBlank() ? null : search.trim();
+    //     return customerRepository.search(normalized, pageable).map(CustomerResponse::from);
+    // }
 
     public CustomerProfileResponse getProfile(UUID id) {
         Customer customer = findCustomer(id);
@@ -145,5 +145,22 @@ public class CustomerService {
 
     private String[] splitCsv(String line) {
         return Arrays.stream(line.split(",", -1)).map(value -> value.replace("\"", "").trim()).toArray(String[]::new);
+    }
+
+    public Page<CustomerResponse> search(String search, Pageable pageable) {
+
+    if (search == null || search.isBlank()) {
+        return customerRepository.findAll(pageable)
+                .map(CustomerResponse::from);
+    }
+
+    return customerRepository
+            .findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrEmailContainingIgnoreCaseOrCityContainingIgnoreCase(
+                    search,
+                    search,
+                    search,
+                    search,
+                    pageable)
+            .map(CustomerResponse::from);
     }
 }

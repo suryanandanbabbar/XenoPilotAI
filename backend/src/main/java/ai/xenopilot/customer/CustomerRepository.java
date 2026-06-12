@@ -21,4 +21,11 @@ public interface CustomerRepository extends JpaRepository<Customer, UUID> {
                or lower(c.city) like lower(concat('%', :search, '%'))
             """)
     Page<Customer> search(@Param("search") String search, Pageable pageable);
+    Page<Customer> findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrEmailContainingIgnoreCaseOrCityContainingIgnoreCase(
+        String firstName,
+        String lastName,
+        String email,
+        String city,
+        Pageable pageable
+);
 }
