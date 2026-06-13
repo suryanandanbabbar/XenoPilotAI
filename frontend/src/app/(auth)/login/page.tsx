@@ -33,41 +33,94 @@ export default function LoginPage() {
   });
 
   return (
-    <main className="flex min-h-screen bg-background">
-      <section className="hidden flex-1 border-r bg-secondary/40 p-10 lg:flex lg:flex-col lg:justify-between">
-        <div className="text-2xl font-semibold">XenoPilot</div>
-        <div className="max-w-xl">
-          <p className="text-4xl font-semibold tracking-normal">AI-native revenue operations, ready for the CRM layer.</p>
-          <p className="mt-4 text-muted-foreground">A secure platform shell for teams that need authentication, API boundaries, and production deployment from day one.</p>
-        </div>
-      </section>
-      <section className="flex flex-1 items-center justify-center p-6">
-        <div className="absolute right-6 top-6"><ThemeToggle /></div>
-        <div className="w-full max-w-sm">
-          <h1 className="text-2xl font-semibold">Sign in</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Use your XenoPilot account to continue.</p>
-          <form className="mt-8 space-y-5" onSubmit={form.handleSubmit((values) => mutation.mutate(values))}>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-6">
+      <div className="absolute right-6 top-6 z-20">
+        <ThemeToggle />
+      </div>
+
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(120,120,120,0.15),transparent_45%)]" />
+
+      <div className="relative z-10 w-full max-w-md">
+        <div className="rounded-[32px] border border-border/50 bg-card/70 p-10 shadow-2xl backdrop-blur-xl">
+          <div className="mb-10 text-center">
+            <div className="mb-6 text-4xl font-semibold tracking-tight">
+              XenoPilot
+            </div>
+
+            <h1 className="text-3xl font-semibold tracking-tight">
+              Sign in to continue
+            </h1>
+
+            <p className="mt-3 text-sm text-muted-foreground">
+              Access customer intelligence, campaigns, analytics and AI-powered audience insights.
+            </p>
+          </div>
+
+          <form
+            className="space-y-5"
+            onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
+          >
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" autoComplete="email" {...form.register("email")} />
-              {form.formState.errors.email && <p className="text-sm text-destructive">{form.formState.errors.email.message}</p>}
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                className="h-12 rounded-xl"
+                {...form.register("email")}
+              />
+              {form.formState.errors.email && (
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.email.message}
+                </p>
+              )}
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" autoComplete="current-password" {...form.register("password")} />
-              {form.formState.errors.password && <p className="text-sm text-destructive">{form.formState.errors.password.message}</p>}
+              <Input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                className="h-12 rounded-xl"
+                {...form.register("password")}
+              />
+              {form.formState.errors.password && (
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.password.message}
+                </p>
+              )}
             </div>
-            {mutation.error && <p className="text-sm text-destructive">{mutation.error.message}</p>}
-            <Button className="w-full" type="submit" disabled={mutation.isPending}>
+
+            {mutation.error && (
+              <p className="text-sm text-destructive">
+                {mutation.error.message}
+              </p>
+            )}
+
+            <Button
+              className="h-12 w-full rounded-xl text-base"
+              type="submit"
+              disabled={mutation.isPending}
+            >
               <LogIn className="mr-2 h-4 w-4" />
-              {mutation.isPending ? "Signing in" : "Sign in"}
+              {mutation.isPending ? "Signing in..." : "Continue"}
             </Button>
           </form>
-          <p className="mt-6 text-sm text-muted-foreground">
-            No account? <Link className="font-medium text-primary" href="/register">Create one</Link>
-          </p>
+
+          <div className="mt-8 border-t pt-6 text-center">
+            <p className="text-sm text-muted-foreground">
+              No account?{' '}
+              <Link
+                className="font-medium text-primary hover:underline"
+                href="/register"
+              >
+                Create one
+              </Link>
+            </p>
+          </div>
         </div>
-      </section>
+      </div>
     </main>
   );
 }
