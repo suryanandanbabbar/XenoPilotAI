@@ -2,7 +2,6 @@ package ai.xenopilot.campaign;
 
 import ai.xenopilot.common.ResourceNotFoundException;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
