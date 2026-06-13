@@ -3,6 +3,8 @@ package ai.xenopilot.campaign;
 import ai.xenopilot.channel.ChannelAnalyticsResponse;
 import ai.xenopilot.channel.Communication;
 import ai.xenopilot.channel.CommunicationChannel;
+import ai.xenopilot.channel.CommunicationEventRepository;
+import ai.xenopilot.channel.CommunicationEventType;
 import ai.xenopilot.channel.CommunicationRepository;
 import ai.xenopilot.channel.CommunicationStatus;
 import ai.xenopilot.common.ResourceNotFoundException;
@@ -16,28 +18,50 @@ import org.springframework.stereotype.Service;
 public class AnalyticsService {
     private final CampaignRepository campaignRepository;
     private final CommunicationRepository communicationRepository;
+    private final CommunicationEventRepository communicationEventRepository;
 
     public AnalyticsService(
             CampaignRepository campaignRepository,
-            CommunicationRepository communicationRepository) {
+            CommunicationRepository communicationRepository,
+            CommunicationEventRepository communicationEventRepository) {
         this.campaignRepository = campaignRepository;
         this.communicationRepository = communicationRepository;
+        this.communicationEventRepository = communicationEventRepository;
     }
 
     public CampaignAnalyticsResponse getCampaignAnalytics(UUID campaignId) {
         Campaign campaign = campaignRepository.findById(campaignId)
                 .orElseThrow(() -> new ResourceNotFoundException("Campaign not found"));
         
-        List<Communication> communications = communicationRepository.findByCampaignIdOrderByCreatedAtDesc(campaignId);
-        
-        long sent = communications.stream().filter(c -> c.getStatus() == CommunicationStatus.SENT).count();
-        long delivered = communications.stream().filter(c -> c.getStatus() == CommunicationStatus.DELIVERED).count();
-        long read = communications.stream().filter(c -> c.getStatus() == CommunicationStatus.READ).count();
-        long clicked = communications.stream().filter(c -> c.getStatus() == CommunicationStatus.CLICKED).count();
-        long converted = communications.stream().filter(c -> c.getStatus() == CommunicationStatus.CONVERTED).count();
-        long failed = communications.stream().filter(c -> c.getStatus() == CommunicationStatus.FAILED).count();
-        
-        long total = communications.size();
+        long total = communicationRepository.countByCampaignId(campaignId);
+
+        long sent = total;
+
+        long delivered = communicationEventRepository
+                .countDistinctCommunicationsByCampaignAndEventType(
+                        campaignId,
+                        CommunicationEventType.DELIVERED);
+
+        long read = communicationEventRepository
+                .countDistinctCommunicationsByCampaignAndEventType(
+                        campaignId,
+                        CommunicationEventType.READ);
+
+        long clicked = communicationEventRepository
+                .countDistinctCommunicationsByCampaignAndEventType(
+                        campaignId,
+                        CommunicationEventType.CLICKED);
+
+        long converted = communicationEventRepository
+                .countDistinctCommunicationsByCampaignAndEventType(
+                        campaignId,
+                        CommunicationEventType.CONVERTED);
+
+        long failed = communicationEventRepository
+                .countDistinctCommunicationsByCampaignAndEventType(
+                        campaignId,
+                        CommunicationEventType.FAILED);
+
         double deliveryRate = total > 0 ? (delivered * 100.0) / total : 0;
         double readRate = delivered > 0 ? (read * 100.0) / delivered : 0;
         double clickRate = read > 0 ? (clicked * 100.0) / read : 0;

@@ -19,7 +19,8 @@ public class SimulatorService {
             // Wait 2 seconds before DELIVERED logic
             Thread.sleep(2000);
 
-            if (random.nextDouble() > 0.90) {
+            // DELIVERED -> 100%
+            if (random.nextDouble() > 1.00) {
                 callbackClient.sendReceipt(request.communicationId(), "FAILED");
                 return;
             }
@@ -29,7 +30,8 @@ public class SimulatorService {
             // Wait 3 seconds before READ logic
             Thread.sleep(3000);
 
-            if (random.nextDouble() > 0.60) {
+            // READ -> 80%
+            if (random.nextDouble() > 0.80) {
                 return;
             }
 
@@ -38,9 +40,22 @@ public class SimulatorService {
             // Wait 2 seconds before CLICKED logic
             Thread.sleep(2000);
 
-            if (random.nextDouble() <= 0.40) {
-                callbackClient.sendReceipt(request.communicationId(), "CLICKED");
+            // CLICKED -> 70%
+            if (random.nextDouble() > 0.70) {
+                return;
             }
+
+            callbackClient.sendReceipt(request.communicationId(), "CLICKED");
+
+            // Wait 2 seconds before CONVERTED logic
+            Thread.sleep(2000);
+
+            // CONVERTED -> 50%
+            if (random.nextDouble() > 0.50) {
+                return;
+            }
+
+            callbackClient.sendReceipt(request.communicationId(), "CONVERTED");
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
