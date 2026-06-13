@@ -1,4 +1,4 @@
-package ai.xenopilot.channelService;
+package ai.xenopilot.channel;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -25,23 +25,55 @@ public class CommunicationEvent {
     private Communication communication;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "event_type", nullable = false)
     private CommunicationEventType eventType;
 
-    @Column(nullable = false)
+    @Column(name = "timestamp", nullable = false)
     private Instant timestamp;
+
+    @Column(name = "source", length = 100)
+    private String source;
 
     protected CommunicationEvent() {
     }
 
-    public CommunicationEvent(Communication communication, CommunicationEventType eventType) {
+    public CommunicationEvent(
+        Communication communication,
+        CommunicationEventType eventType,
+        Instant timestamp) {
+            this.communication = communication;
+            this.eventType = eventType;
+            this.timestamp = timestamp;
+        }
+
+        public CommunicationEvent(
+            Communication communication,
+            CommunicationEventType eventType) {
+
+        this(
+            communication,
+            eventType,
+            Instant.now()
+        );
+    }
+
+    public CommunicationEvent(
+        Communication communication,
+        CommunicationEventType eventType,
+        Instant timestamp,
+        String source) {
+
         this.communication = communication;
         this.eventType = eventType;
-        this.timestamp = Instant.now();
+        this.timestamp = timestamp;
+        this.source = source;
     }
 
     public UUID getId() { return id; }
     public Communication getCommunication() { return communication; }
     public CommunicationEventType getEventType() { return eventType; }
     public Instant getTimestamp() { return timestamp; }
+    public String getSource() {
+        return source;
+    }
 }

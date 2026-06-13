@@ -1,4 +1,4 @@
-package ai.xenopilot.channelService;
+package ai.xenopilot.channel;
 
 import java.util.List;
 import java.util.UUID;
@@ -10,14 +10,17 @@ public record ChannelAnalyticsResponse(
 ) {
     public record ChannelMetricsData(
             CommunicationChannel channel,
+            long total,
             long sent,
             long delivered,
             long read,
             long clicked,
-            long total,
+            long converted,
+            long failed,
             double deliveryRate,
             double readRate,
-            double clickRate
+            double clickRate,
+            double conversionRate
     ) {
     }
 }

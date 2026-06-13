@@ -1,6 +1,6 @@
 package ai.xenopilot.campaign;
 
-import ai.xenopilot.channelService.CommunicationChannel;
+import ai.xenopilot.channel.CommunicationChannel;
 
 public record CampaignCopilotResponse(
         String campaignName,

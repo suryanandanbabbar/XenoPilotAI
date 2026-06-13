@@ -39,15 +39,10 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST,
-        "/auth/login",
-        "/auth/register")
-.permitAll()
-
-.requestMatchers("/health",
-        "/actuator/health",
-        "/actuator/info")
-.permitAll()
+                        .requestMatchers(HttpMethod.POST,"/auth/login","/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/receipts").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/receipts").permitAll()
+                        .requestMatchers("/health","/actuator/health","/actuator/info").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();

@@ -1,8 +1,6 @@
 package ai.xenopilot.campaign;
 
-import ai.xenopilot.channelService.Communication;
-import ai.xenopilot.channelService.CommunicationRepository;
-import ai.xenopilot.channelService.CommunicationStatus;
+import ai.xenopilot.channel.*;
 import ai.xenopilot.common.ResourceNotFoundException;
 import ai.xenopilot.customer.Customer;
 import ai.xenopilot.customer.CustomerRepository;
@@ -23,18 +21,21 @@ public class CampaignService {
     private final SegmentRepository segmentRepository;
     private final CustomerRepository customerRepository;
     private final AudienceFilterService audienceFilterService;
+    private final ChannelServiceClient channelServiceClient;
 
     public CampaignService(
             CampaignRepository campaignRepository,
             CommunicationRepository communicationRepository,
             SegmentRepository segmentRepository,
             CustomerRepository customerRepository,
-            AudienceFilterService audienceFilterService) {
+            AudienceFilterService audienceFilterService,
+            ChannelServiceClient channelServiceClient) {
         this.campaignRepository = campaignRepository;
         this.communicationRepository = communicationRepository;
         this.segmentRepository = segmentRepository;
         this.customerRepository = customerRepository;
         this.audienceFilterService = audienceFilterService;
+        this.channelServiceClient = channelServiceClient;
     }
 
     public Page<CampaignResponse> list(Pageable pageable) {
@@ -92,12 +93,18 @@ public class CampaignService {
     @Transactional
     public LaunchCampaignResponse launch(UUID id) {
         Campaign campaign = findCampaign(id);
+
+        List<CustomerResponse> audience = audienceFilterService.matchSegment(campaign.getSegment().getId());
+
+        if (audience.isEmpty()) {
+            throw new ResourceNotFoundException(
+                    "No customers matched the selected segment.");
+        }
+
         if (campaign.getStatus() != CampaignStatus.DRAFT) {
             throw new IllegalStateException("Campaign must be in DRAFT status to launch");
         }
 
-        List<CustomerResponse> audience = audienceFilterService.matchSegment(campaign.getSegment().getId());
-        
         List<Communication> communications = audience.stream()
                 .map(customerResponse -> {
                     Customer customer = customerRepository.findById(customerResponse.id())
@@ -110,8 +117,15 @@ public class CampaignService {
                     return comm;
                 })
                 .toList();
-        
+
         communicationRepository.saveAll(communications);
+
+        for (Communication comm : communications) {
+            comm.setStatus(CommunicationStatus.SENT);
+            channelServiceClient.send(comm);
+        }
+        communicationRepository.saveAll(communications);
+
         campaign.markLaunched();
         campaignRepository.save(campaign);
 

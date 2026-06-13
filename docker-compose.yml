@@ -38,14 +38,16 @@ services:
 
   simulator:
     build:
-      context: ./simulator
+      context: ./channelservice
     container_name: xenopilot-simulator
     environment:
+      SERVER_PORT: 8081
       BACKEND_URL: http://backend:8080
     ports:
       - "8081:8081"
     depends_on:
-      - backend
+      backend:
+        condition: service_started
 
   frontend:
     build:

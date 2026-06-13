@@ -1,4 +1,4 @@
-package ai.xenopilot.channelService;
+package ai.xenopilot.channel;
 
 import java.util.List;
 import java.util.UUID;
@@ -8,4 +8,12 @@ public interface CommunicationRepository extends JpaRepository<Communication, UU
     List<Communication> findByCampaignIdOrderByCreatedAtDesc(UUID campaignId);
     long countByCampaignId(UUID campaignId);
     long countByCampaignIdAndStatus(UUID campaignId, CommunicationStatus status);
+
+    long countByStatus(CommunicationStatus status);
+
+    List<Communication> findByStatus(CommunicationStatus status);
+
+    long countByCampaignIdAndStatusIn(
+            UUID campaignId,
+            java.util.Collection<CommunicationStatus> statuses);
 }

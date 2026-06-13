@@ -1,7 +1,7 @@
 package ai.xenopilot.campaign;
 
 import ai.xenopilot.ai.OpenAiClient;
-import ai.xenopilot.channelService.CommunicationChannel;
+import ai.xenopilot.channel.CommunicationChannel;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

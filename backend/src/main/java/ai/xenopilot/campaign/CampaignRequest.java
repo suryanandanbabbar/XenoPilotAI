@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
 
-import ai.xenopilot.channelService.CommunicationChannel;
+import ai.xenopilot.channel.CommunicationChannel;
 
 public record CampaignRequest(
         @NotBlank @Size(max = 180) String name,

@@ -1,4 +1,4 @@
-package ai.xenopilot.channelService;
+package ai.xenopilot.channel;
 
 import ai.xenopilot.common.ResourceNotFoundException;
 import jakarta.validation.Valid;
@@ -29,11 +29,20 @@ public class ReceiptController {
         Communication communication = communicationRepository.findById(request.communicationId())
                 .orElseThrow(() -> new ResourceNotFoundException("Communication not found"));
 
+        CommunicationStatus currentStatus = communication.getStatus();
         CommunicationStatus newStatus = mapEventTypeToStatus(request.eventType());
+
+        if (currentStatus != null && !currentStatus.canTransitionTo(newStatus)) {
+            return ResponseEntity.status(HttpStatus.ACCEPTED).build();
+        }
+
         communication.setStatus(newStatus);
         communicationRepository.save(communication);
 
-        CommunicationEvent event = new CommunicationEvent(communication, request.eventType());
+        CommunicationEvent event = new CommunicationEvent(
+                communication,
+                request.eventType());
+
         communicationEventRepository.save(event);
 
         return ResponseEntity.status(HttpStatus.ACCEPTED).build();
@@ -42,11 +51,11 @@ public class ReceiptController {
     private CommunicationStatus mapEventTypeToStatus(CommunicationEventType eventType) {
         return switch (eventType) {
             case CREATED -> CommunicationStatus.PENDING;
-            case DISPATCHED -> CommunicationStatus.SENT;
+            case SENT -> CommunicationStatus.SENT;
             case DELIVERED -> CommunicationStatus.DELIVERED;
-            case OPENED -> CommunicationStatus.READ;
+            case READ -> CommunicationStatus.READ;
             case CLICKED -> CommunicationStatus.CLICKED;
-            case REPLIED -> CommunicationStatus.CONVERTED;
+            case CONVERTED -> CommunicationStatus.CONVERTED;
             case FAILED -> CommunicationStatus.FAILED;
         };
     }

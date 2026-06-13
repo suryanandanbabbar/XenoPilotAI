@@ -1,4 +1,4 @@
-package ai.xenopilot.channelService;
+package ai.xenopilot.channel;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -11,7 +11,13 @@ public record CommunicationResponse(
         CommunicationChannel channel,
         CommunicationStatus status,
         String message,
-        Instant createdAt
+        Instant createdAt,
+        Instant sentAt,
+        Instant deliveredAt,
+        Instant readAt,
+        Instant clickedAt,
+        Instant convertedAt,
+        Instant failedAt
 ) {
     public static CommunicationResponse from(Communication communication) {
         return new CommunicationResponse(
@@ -22,7 +28,13 @@ public record CommunicationResponse(
                 communication.getChannel(),
                 communication.getStatus(),
                 communication.getMessage(),
-                communication.getCreatedAt()
+                communication.getCreatedAt(),
+                communication.getSentAt(),
+                communication.getDeliveredAt(),
+                communication.getReadAt(),
+                communication.getClickedAt(),
+                communication.getConvertedAt(),
+                communication.getFailedAt()
         );
     }
 }

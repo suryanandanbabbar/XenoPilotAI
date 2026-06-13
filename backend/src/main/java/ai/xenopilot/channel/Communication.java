@@ -1,4 +1,4 @@
-package ai.xenopilot.channelService;
+package ai.xenopilot.channel;
 
 import ai.xenopilot.campaign.Campaign;
 import ai.xenopilot.customer.Customer;
@@ -45,6 +45,24 @@ public class Communication {
     @CreationTimestamp
     private Instant createdAt;
 
+    @Column
+    private Instant sentAt;
+
+    @Column
+    private Instant deliveredAt;
+
+    @Column
+    private Instant readAt;
+
+    @Column
+    private Instant clickedAt;
+
+    @Column
+    private Instant convertedAt;
+
+    @Column
+    private Instant failedAt;
+
     protected Communication() {
     }
 
@@ -56,8 +74,31 @@ public class Communication {
     }
 
     public void setStatus(CommunicationStatus status) {
+
+    if (this.status == null) {
         this.status = status;
+        return;
     }
+
+    if (!this.status.canTransitionTo(status)) {
+        return;
+    }
+
+    this.status = status;
+
+    Instant now = Instant.now();
+
+    switch (status) {
+        case SENT -> this.sentAt = now;
+        case DELIVERED -> this.deliveredAt = now;
+        case READ -> this.readAt = now;
+        case CLICKED -> this.clickedAt = now;
+        case CONVERTED -> this.convertedAt = now;
+        case FAILED -> this.failedAt = now;
+        default -> {
+        }
+    }
+    }   
 
     public UUID getId() { return id; }
     public Campaign getCampaign() { return campaign; }
@@ -66,4 +107,10 @@ public class Communication {
     public CommunicationStatus getStatus() { return status; }
     public String getMessage() { return message; }
     public Instant getCreatedAt() { return createdAt; }
+    public Instant getSentAt() { return sentAt; }
+    public Instant getDeliveredAt() { return deliveredAt; }
+    public Instant getReadAt() { return readAt; }
+    public Instant getClickedAt() { return clickedAt; }
+    public Instant getConvertedAt() { return convertedAt; }
+    public Instant getFailedAt() { return failedAt; }
 }

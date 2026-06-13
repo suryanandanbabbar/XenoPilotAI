@@ -1,10 +1,10 @@
 package ai.xenopilot.campaign;
 
-import ai.xenopilot.channelService.ChannelAnalyticsResponse;
-import ai.xenopilot.channelService.Communication;
-import ai.xenopilot.channelService.CommunicationChannel;
-import ai.xenopilot.channelService.CommunicationRepository;
-import ai.xenopilot.channelService.CommunicationStatus;
+import ai.xenopilot.channel.ChannelAnalyticsResponse;
+import ai.xenopilot.channel.Communication;
+import ai.xenopilot.channel.CommunicationChannel;
+import ai.xenopilot.channel.CommunicationRepository;
+import ai.xenopilot.channel.CommunicationStatus;
 import ai.xenopilot.common.ResourceNotFoundException;
 import java.util.HashMap;
 import java.util.List;
@@ -69,13 +69,15 @@ public class AnalyticsService {
         
         for (Communication comm : communications) {
             CommunicationChannel channel = comm.getChannel();
-            ChannelData data = channelData.getOrDefault(channel, new ChannelData(0, 0, 0, 0, 0));
+            ChannelData data = channelData.getOrDefault(channel, new ChannelData(0, 0, 0, 0, 0, 0, 0));
             
             data.total++;
             if (comm.getStatus() == CommunicationStatus.SENT) data.sent++;
             else if (comm.getStatus() == CommunicationStatus.DELIVERED) data.delivered++;
             else if (comm.getStatus() == CommunicationStatus.READ) data.read++;
             else if (comm.getStatus() == CommunicationStatus.CLICKED) data.clicked++;
+            else if (comm.getStatus() == CommunicationStatus.CONVERTED) data.converted++;
+            else if (comm.getStatus() == CommunicationStatus.FAILED) data.failed++;
             
             channelData.put(channel, data);
         }
@@ -87,9 +89,20 @@ public class AnalyticsService {
                     double deliveryRate = data.total > 0 ? (data.delivered * 100.0) / data.total : 0;
                     double readRate = data.delivered > 0 ? (data.read * 100.0) / data.delivered : 0;
                     double clickRate = data.read > 0 ? (data.clicked * 100.0) / data.read : 0;
+                    double conversionRate = data.clicked > 0 ? (data.converted * 100.0) / data.clicked : 0;
                     return new ChannelAnalyticsResponse.ChannelMetricsData(
-                            channel, data.sent, data.delivered, data.read, data.clicked, data.total,
-                            deliveryRate, readRate, clickRate);
+                            channel,
+                            data.total,
+                            data.sent,
+                            data.delivered,
+                            data.read,
+                            data.clicked,
+                            data.converted,
+                            data.failed,
+                            deliveryRate,
+                            readRate,
+                            clickRate,
+                            conversionRate);
                 })
                 .toList();
         
@@ -101,13 +114,18 @@ public class AnalyticsService {
         long delivered;
         long read;
         long clicked;
+        long converted;
+        long failed;
         long total;
 
-        ChannelData(long sent, long delivered, long read, long clicked, long total) {
+        ChannelData(long sent, long delivered, long read, long clicked,
+                    long converted, long failed, long total) {
             this.sent = sent;
             this.delivered = delivered;
             this.read = read;
             this.clicked = clicked;
+            this.converted = converted;
+            this.failed = failed;
             this.total = total;
         }
     }

@@ -1,7 +1,6 @@
 package ai.xenopilot.campaign;
 
 import ai.xenopilot.common.ResourceNotFoundException;
-import ai.xenopilot.customer.Customer;
 import ai.xenopilot.customer.CustomerRepository;
 import ai.xenopilot.customer.CustomerResponse;
 import ai.xenopilot.segment.Segment;

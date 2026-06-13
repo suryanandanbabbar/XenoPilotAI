@@ -3,7 +3,7 @@ package ai.xenopilot.campaign;
 import java.time.Instant;
 import java.util.UUID;
 
-import ai.xenopilot.channelService.CommunicationChannel;
+import ai.xenopilot.channel.CommunicationChannel;
 
 public record CampaignResponse(
         UUID id,

@@ -1,4 +1,4 @@
-package ai.xenopilot.channelService;
+package ai.xenopilot.channel;
 
 public enum CommunicationChannel {
     WHATSAPP,

@@ -1,6 +1,7 @@
-package ai.xenopilot.channelService;
+package ai.xenopilot.channel;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -47,11 +48,48 @@ public class CommunicationController {
                 .toList();
         return ResponseEntity.ok(events);
     }
+    @GetMapping("/campaign/{campaignId}/analytics")
+    public ResponseEntity<Map<String, Object>> getCampaignAnalytics(
+            @PathVariable UUID campaignId) {
 
-    private List<CommunicationEvent> findByCommunicationIdOrderByTimestampDesc(UUID communicationId) {
-        return communicationEventRepository.findAll().stream()
-                .filter(e -> e.getCommunication().getId().equals(communicationId))
-                .sorted((a, b) -> b.getTimestamp().compareTo(a.getTimestamp()))
-                .toList();
+        long total = communicationRepository.countByCampaignId(campaignId);
+        long sent = communicationRepository.countByCampaignIdAndStatus(
+                campaignId,
+                CommunicationStatus.SENT);
+        long delivered = communicationRepository.countByCampaignIdAndStatus(
+                campaignId,
+                CommunicationStatus.DELIVERED);
+        long read = communicationRepository.countByCampaignIdAndStatus(
+                campaignId,
+                CommunicationStatus.READ);
+        long clicked = communicationRepository.countByCampaignIdAndStatus(
+                campaignId,
+                CommunicationStatus.CLICKED);
+        long converted = communicationRepository.countByCampaignIdAndStatus(
+                campaignId,
+                CommunicationStatus.CONVERTED);
+        long failed = communicationRepository.countByCampaignIdAndStatus(
+                campaignId,
+                CommunicationStatus.FAILED);
+
+        double deliveryRate = total == 0 ? 0 : (delivered * 100.0) / total;
+        double readRate = delivered == 0 ? 0 : (read * 100.0) / delivered;
+        double clickRate = read == 0 ? 0 : (clicked * 100.0) / read;
+        double conversionRate = clicked == 0 ? 0 : (converted * 100.0) / clicked;
+
+        Map<String, Object> analytics = new java.util.HashMap<>();
+        analytics.put("total", total);
+        analytics.put("sent", sent);
+        analytics.put("delivered", delivered);
+        analytics.put("read", read);
+        analytics.put("clicked", clicked);
+        analytics.put("converted", converted);
+        analytics.put("failed", failed);
+        analytics.put("deliveryRate", deliveryRate);
+        analytics.put("readRate", readRate);
+        analytics.put("clickRate", clickRate);
+        analytics.put("conversionRate", conversionRate);
+
+        return ResponseEntity.ok(analytics);
     }
 }
