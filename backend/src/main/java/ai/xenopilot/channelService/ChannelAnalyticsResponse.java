@@ -1,4 +1,4 @@
-package ai.xenopilot.campaign;
+package ai.xenopilot.channelService;
 
 import java.util.List;
 import java.util.UUID;

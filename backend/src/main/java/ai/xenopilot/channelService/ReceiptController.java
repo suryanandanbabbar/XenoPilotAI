@@ -1,4 +1,4 @@
-package ai.xenopilot.campaign;
+package ai.xenopilot.channelService;
 
 import ai.xenopilot.common.ResourceNotFoundException;
 import jakarta.validation.Valid;

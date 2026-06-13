@@ -1,4 +1,4 @@
-package ai.xenopilot.campaign;
+package ai.xenopilot.channelService;
 
 public enum CommunicationStatus {
     PENDING,

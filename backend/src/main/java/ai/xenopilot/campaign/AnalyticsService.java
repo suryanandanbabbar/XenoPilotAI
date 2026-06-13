@@ -1,5 +1,10 @@
 package ai.xenopilot.campaign;
 
+import ai.xenopilot.channelService.ChannelAnalyticsResponse;
+import ai.xenopilot.channelService.Communication;
+import ai.xenopilot.channelService.CommunicationChannel;
+import ai.xenopilot.channelService.CommunicationRepository;
+import ai.xenopilot.channelService.CommunicationStatus;
 import ai.xenopilot.common.ResourceNotFoundException;
 import java.util.HashMap;
 import java.util.List;

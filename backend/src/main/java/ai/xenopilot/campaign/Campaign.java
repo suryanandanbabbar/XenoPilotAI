@@ -1,5 +1,6 @@
 package ai.xenopilot.campaign;
 
+import ai.xenopilot.channelService.CommunicationChannel;
 import ai.xenopilot.segment.Segment;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

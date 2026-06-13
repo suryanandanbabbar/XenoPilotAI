@@ -1,5 +1,8 @@
 package ai.xenopilot.campaign;
 
+import ai.xenopilot.channelService.Communication;
+import ai.xenopilot.channelService.CommunicationRepository;
+import ai.xenopilot.channelService.CommunicationStatus;
 import ai.xenopilot.common.ResourceNotFoundException;
 import ai.xenopilot.customer.Customer;
 import ai.xenopilot.customer.CustomerRepository;

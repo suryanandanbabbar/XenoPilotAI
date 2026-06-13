@@ -1,5 +1,6 @@
-package ai.xenopilot.campaign;
+package ai.xenopilot.channelService;
 
+import ai.xenopilot.campaign.Campaign;
 import ai.xenopilot.customer.Customer;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
