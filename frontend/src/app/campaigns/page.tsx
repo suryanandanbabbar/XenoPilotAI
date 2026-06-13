@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import {
   listCampaigns,
   launchCampaign,
-  deleteCampaign,
+  archiveCampaign,
   Campaign,
 } from "@/lib/api/crm";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,11 @@ export default function CampaignsPage() {
     const fetchCampaigns = async () => {
       try {
         const response = await listCampaigns({ page: 0, size: 20 });
-        setCampaigns(response.content);
+        setCampaigns(
+          response.content.filter(
+            (c) => c.status !== "ARCHIVED"
+          )
+        );
       } catch (err) {
         setError("Failed to load campaigns");
         console.error(err);
@@ -49,14 +53,17 @@ export default function CampaignsPage() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure?")) return;
+  const handleArchive = async (id: string) => {
+    if (!confirm("Archive this campaign?")) return;
 
     try {
-      await deleteCampaign(id);
-      setCampaigns(campaigns.filter((c) => c.id !== id));
+      await archiveCampaign(id);
+
+      setCampaigns(
+        campaigns.filter((c) => c.id !== id)
+      );
     } catch (err) {
-      setError("Failed to delete campaign");
+      setError("Failed to archive campaign");
       console.error(err);
     }
   };
@@ -69,11 +76,8 @@ export default function CampaignsPage() {
       case "LAUNCHED":
         return "bg-green-500/15 text-green-600 dark:text-green-400";
 
-      case "COMPLETED":
-        return "bg-blue-500/15 text-blue-600 dark:text-blue-400";
-
-      case "CANCELLED":
-        return "bg-red-500/15 text-red-600 dark:text-red-400";
+      case "ARCHIVED":
+        return "bg-amber-500/15 text-amber-600 dark:text-amber-400";
 
       default:
         return "bg-muted text-foreground";
@@ -112,6 +116,11 @@ export default function CampaignsPage() {
             <Link href="/ai-audience">
               <Button variant="outline">
                 AI Copilot
+              </Button>
+            </Link>
+            <Link href="/archived-campaigns">
+              <Button variant="outline">
+                Archived
               </Button>
             </Link>
           </div>
@@ -228,11 +237,11 @@ export default function CampaignsPage() {
 
                       <button
                         onClick={() =>
-                          handleDelete(campaign.id)
+                          handleArchive(campaign.id)
                         }
-                        className="ml-4 text-sm text-destructive hover:underline"
+                        className="ml-4 text-sm text-amber-600 hover:underline"
                       >
-                        Delete
+                        Archive
                       </button>
                     </td>
                   </tr>

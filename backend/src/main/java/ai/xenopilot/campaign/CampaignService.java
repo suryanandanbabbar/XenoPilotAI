@@ -82,12 +82,17 @@ public class CampaignService {
     }
 
     @Transactional
-    public void delete(UUID id) {
+    public void archive(UUID id) {
+
         Campaign campaign = findCampaign(id);
-        if (campaign.getStatus() != CampaignStatus.DRAFT) {
-            throw new IllegalStateException("Can only delete campaigns in DRAFT status");
+
+        if (campaign.getStatus() == CampaignStatus.ARCHIVED) {
+            throw new IllegalStateException("Campaign already archived");
         }
-        campaignRepository.delete(campaign);
+
+        campaign.markArchived();
+
+        campaignRepository.save(campaign);
     }
 
     @Transactional
@@ -151,4 +156,5 @@ public class CampaignService {
         return campaignRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Campaign not found"));
     }
+
 }

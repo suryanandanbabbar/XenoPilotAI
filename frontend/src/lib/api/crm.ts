@@ -147,10 +147,10 @@ export function deleteSegment(id: string) {
   return apiRequest<void>(`/segments/${id}`, { method: "DELETE" });
 }
 
-export type CampaignStatus = "DRAFT" | "REVIEW" | "LAUNCHED" | "COMPLETED" | "CANCELLED";
+export type CampaignStatus = "DRAFT" | "LAUNCHED" | "ARCHIVED";
 export type CommunicationChannel = "EMAIL" | "SMS" | "WHATSAPP" | "RCS";
 export type CommunicationStatus = "PENDING" | "SENT" | "DELIVERED" | "READ" | "CLICKED" | "CONVERTED" | "FAILED";
-export type CommunicationEventType = "CREATED" | "DISPATCHED" | "DELIVERED" | "FAILED" | "OPENED" | "CLICKED" | "REPLIED";
+export type CommunicationEventType = "CREATED" | "SENT" | "DELIVERED" | "READ" | "CLICKED" | "CONVERTED" | "FAILED";
 
 export type Campaign = {
   id: string;
@@ -274,9 +274,6 @@ export function updateCampaign(id: string, input: CampaignInput) {
   return apiRequest<Campaign>(`/campaigns/${id}`, { method: "PUT", body: JSON.stringify(input) });
 }
 
-export function deleteCampaign(id: string) {
-  return apiRequest<void>(`/campaigns/${id}`, { method: "DELETE" });
-}
 
 export function launchCampaign(id: string) {
   return apiRequest<{ campaignId: string; audienceSize: number; communicationsCreated: number; status: CampaignStatus }>(`/campaigns/${id}/launch`, { method: "POST" });
@@ -318,4 +315,10 @@ export function getCommunications(campaignId: string) {
 
 export function getCommunicationEvents(communicationId: string) {
   return apiRequest<CommunicationEvent[]>(`/communications/${communicationId}/events`);
+}
+
+export function archiveCampaign(id: string) {
+  return apiRequest<void>(`/campaigns/${id}/archive`, {
+    method: "PATCH",
+  });
 }

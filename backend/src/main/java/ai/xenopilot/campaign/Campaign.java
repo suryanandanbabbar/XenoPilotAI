@@ -85,4 +85,7 @@ public class Campaign {
     public String getReasoning() { return reasoning; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public void markArchived() {
+        this.status = CampaignStatus.ARCHIVED;
+    }
 }

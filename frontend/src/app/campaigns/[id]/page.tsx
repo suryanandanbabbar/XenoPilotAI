@@ -62,7 +62,7 @@ export default function CampaignDetailPage() {
             status: camp.status,
           });
 
-          if (camp.status === "LAUNCHED") {
+          if (camp.status === "LAUNCHED" || camp.status === "ARCHIVED") {
             const comms = await getCommunications(campaignId);
             setCommunications(comms);
           }
@@ -119,6 +119,11 @@ export default function CampaignDetailPage() {
       <div className="max-w-4xl">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">{isNew ? "New Campaign" : campaign?.name}</h1>
+          {campaign?.status === "ARCHIVED" && (
+            <p className="mt-2 text-sm font-medium text-amber-600 dark:text-amber-400">
+              Archived Campaign
+            </p>
+          )}
           {!isNew && (
             <Link href="/campaigns">
               <Button variant="outline">Back to Campaigns</Button>
@@ -209,6 +214,12 @@ export default function CampaignDetailPage() {
               />
             </div>
 
+            {campaign?.status === "ARCHIVED" && (
+              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-amber-700 dark:text-amber-300">
+                This campaign has been archived and can no longer be edited.
+              </div>
+            )}
+
             {(isNew || campaign?.status === "DRAFT") && (
   <Button
     onClick={handleSave}
@@ -225,7 +236,7 @@ export default function CampaignDetailPage() {
           </div>
         </div>
 
-        {campaign?.status === "LAUNCHED" && (
+        {(campaign?.status === "LAUNCHED" || campaign?.status === "ARCHIVED") && (
           <>
             <div className="rounded-xl border bg-card text-card-foreground p-6 mb-8 shadow-sm">
               <h2 className="text-2xl font-bold mb-4">Communications History</h2>

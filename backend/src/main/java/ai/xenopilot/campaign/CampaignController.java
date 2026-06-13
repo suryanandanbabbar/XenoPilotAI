@@ -6,8 +6,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -40,14 +40,9 @@ public class CampaignController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CampaignResponse> updateCampaign(@PathVariable UUID id, @Valid @RequestBody CampaignRequest request) {
+    public ResponseEntity<CampaignResponse> updateCampaign(@PathVariable UUID id,
+            @Valid @RequestBody CampaignRequest request) {
         return ResponseEntity.ok(campaignService.update(id, request));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCampaign(@PathVariable UUID id) {
-        campaignService.delete(id);
-        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/launch")
@@ -58,5 +53,14 @@ public class CampaignController {
     @GetMapping("/{id}/metrics")
     public ResponseEntity<CampaignMetricsResponse> getCampaignMetrics(@PathVariable UUID id) {
         return ResponseEntity.ok(campaignService.getMetrics(id));
+    }
+
+    @PatchMapping("/{id}/archive")
+    public ResponseEntity<Void> archive(
+            @PathVariable UUID id) {
+
+        campaignService.archive(id);
+
+        return ResponseEntity.noContent().build();
     }
 }
